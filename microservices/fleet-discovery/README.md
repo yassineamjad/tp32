@@ -1,10 +1,10 @@
 # Microservices Client et Voiture
 
-- [247 · RestTemplate et YAML](https://mliaedu.toubkalit.com/student/courses/7/labs/247)
-- [261 · WebClient et Eureka](https://mliaedu.toubkalit.com/student/courses/7/labs/261)
-- [269 · Migration Eureka vers Consul](https://mliaedu.toubkalit.com/student/courses/7/labs/269)
-- [254 · Déploiement Docker Compose avec Consul](https://mliaedu.toubkalit.com/student/courses/7/labs/254)
-- [262 · RestTemplate, Feign et WebClient](https://mliaedu.toubkalit.com/student/courses/7/labs/262)
+- RestTemplate et YAML
+- WebClient et Eureka
+- Migration Eureka vers Consul
+- Déploiement Docker Compose avec Consul
+- RestTemplate, Feign et WebClient
 
 Compilez avec `mvn verify`. Pour le fonctionnement direct sur H2, démarrez la même application en profils `client` et `car` dans deux terminaux. Configurez `HTTP_CLIENT=resttemplate`, `CLIENT_URL=http://127.0.0.1:18021` et `CAR_URL=http://127.0.0.1:18022`.
 
