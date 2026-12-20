@@ -1,0 +1,12 @@
+server.port: ${PORT:18761}
+spring.application.name: registry
+eureka:
+  client:
+    enabled: true
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    wait-time-in-ms-when-sync-empty: 0
+management:
+  health:
+    db.enabled: false

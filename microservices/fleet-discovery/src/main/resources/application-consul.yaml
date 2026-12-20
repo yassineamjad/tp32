@@ -1,0 +1,11 @@
+spring.cloud.consul:
+  enabled: true
+  host: ${CONSUL_HOST:127.0.0.1}
+  port: ${CONSUL_PORT:18500}
+  discovery:
+    enabled: true
+    prefer-ip-address: true
+    ip-address: ${ADVERTISED_IP:127.0.0.1}
+    health-check-path: /actuator/health/readiness
+    health-check-interval: 5s
+    instance-id: "${spring.application.name}-${INSTANCE_ID:local}"

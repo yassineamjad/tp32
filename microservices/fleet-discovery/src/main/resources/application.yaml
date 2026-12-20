@@ -1,0 +1,27 @@
+server:
+  address: ${BIND_ADDRESS:127.0.0.1}
+spring:
+  application.name: ${SERVICE_NAME:fleet}
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:fleet;MODE=MySQL;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: update
+  cloud:
+    consul:
+      enabled: false
+      discovery.enabled: false
+    gateway.server.webmvc.enabled: false
+    openfeign.client.config.default:
+      connect-timeout: 700
+      read-timeout: 1000
+eureka.client.enabled: false
+management:
+  endpoints.web.exposure.include: health,metrics,info
+  endpoint.health.probes.enabled: true
+lab:
+  client: ${HTTP_CLIENT:webclient}
+  client-url: ${CLIENT_URL:}
+  car-url: ${CAR_URL:}

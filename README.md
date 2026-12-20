@@ -1,7 +1,7 @@
 # TP 32 : Mise en place d’un pipeline CI/CD microservices avec Jenkins, GitHub, SonarQube, Docker Compose et Ngrok
 
-- Build, Docker et webhook GitHub — `jenkins/TP30.Jenkinsfile` construit l’API étudiants et déploie sa version sur un port local.
-- Pipeline microservices — `jenkins/TP32.Jenkinsfile` lance Maven, contrôle la qualité avec SonarQube et déploie la flotte en mode Eureka.
+- Build, Docker et webhook GitHub — `TP30.Jenkinsfile` construit l’API étudiants et déploie sa version sur un port local.
+- Pipeline microservices — `TP32.Jenkinsfile` lance Maven, contrôle la qualité avec SonarQube et déploie la flotte en mode Eureka.
 
 Créez un Pipeline **from SCM** pour chaque fichier. Sélectionnez une branche publiée et configurez les identifiants Jenkins pour lire le dépôt privé. Utilisez un agent Linux avec Java 21, Maven, Docker Compose et curl. Les commandes HTTP locales et Docker supposent que l’agent voit les ports de l’hôte qui exécute Docker.
 

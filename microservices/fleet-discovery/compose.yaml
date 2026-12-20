@@ -1,0 +1,82 @@
+x-app: &app
+  build: .
+  image: mliaedu/fleet:local
+  networks: [fleet]
+  restart: on-failure
+x-discovery: &discovery
+  CONSUL_HOST: consul
+  CONSUL_PORT: 8500
+  JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2"
+  EUREKA_URL: http://eureka:8080/eureka/
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+  SPRING_CLOUD_CONSUL_DISCOVERY_PREFER_IP_ADDRESS: "false"
+  HTTP_CLIENT: ${HTTP_CLIENT:-webclient}
+services:
+  consul:
+    image: hashicorp/consul:1.20
+    command: ["agent","-dev","-client","0.0.0.0"]
+    ports: ["127.0.0.1:18500:8500"]
+    profiles: ["consul"]
+    networks: [fleet]
+  eureka:
+    <<: *app
+    profiles: ["eureka"]
+    ports: ["127.0.0.1:18761:8080"]
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2"
+      SPRING_PROFILES_ACTIVE: registry
+      EUREKA_INSTANCE_HOSTNAME: eureka
+  mysql:
+    image: mysql:8.4
+    networks: [fleet]
+    environment:
+      MYSQL_DATABASE: fleet_clients
+      MYSQL_USER: fleet
+      MYSQL_PASSWORD: ${FLEET_DB_PASSWORD:?Configure FLEET_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${FLEET_ROOT_PASSWORD:?Configure FLEET_ROOT_PASSWORD}
+    volumes:
+      - fleet-db:/var/lib/mysql
+      - ./mysql.sql:/docker-entrypoint-initdb.d/10-fleet.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$${MYSQL_PASSWORD} mysql -h 127.0.0.1 -u fleet fleet_cars -N -e 'select 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  client:
+    <<: *app
+    ports: ["127.0.0.1:18021:8080"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    environment:
+      <<: *discovery
+      EUREKA_INSTANCE_HOSTNAME: client
+      SPRING_CLOUD_CONSUL_DISCOVERY_HOSTNAME: client
+      SPRING_PROFILES_ACTIVE: client,${DISCOVERY:-consul}
+      DB_URL: jdbc:mysql://mysql:3306/fleet_clients
+      DB_USERNAME: fleet
+      DB_PASSWORD: ${FLEET_DB_PASSWORD}
+  car:
+    <<: *app
+    ports: ["127.0.0.1:18022:8080"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    environment:
+      <<: *discovery
+      EUREKA_INSTANCE_HOSTNAME: car
+      SPRING_CLOUD_CONSUL_DISCOVERY_HOSTNAME: car
+      SPRING_PROFILES_ACTIVE: car,${DISCOVERY:-consul}
+      DB_URL: jdbc:mysql://mysql:3306/fleet_cars
+      DB_USERNAME: fleet
+      DB_PASSWORD: ${FLEET_DB_PASSWORD}
+  gateway:
+    <<: *app
+    ports: ["127.0.0.1:18020:8080"]
+    environment:
+      <<: *discovery
+      EUREKA_INSTANCE_HOSTNAME: gateway
+      SPRING_CLOUD_CONSUL_DISCOVERY_HOSTNAME: gateway
+      SPRING_PROFILES_ACTIVE: gateway,${DISCOVERY:-consul}
+networks:
+  fleet:
+volumes:
+  fleet-db:
